@@ -63,6 +63,12 @@ def audit(text: str) -> list[str]:
     for word in VAGUE:
         if word in text.lower():
             problems.append(f"vague filler banned: {word}")
+    if "Drift fix" not in text:
+        problems.append("a formula without a drift fix fails on shot three")
+    if text.count("[") != text.count("]") or text.count("[") < 2:
+        problems.append("the shot template needs its [action] and [place] slots")
+    if len(text) < 900:
+        problems.append("under 900 chars means a default was squeezed out")
     return problems
 
 
@@ -73,6 +79,8 @@ def main() -> int:
         raise SystemExit("entry rejected: " + "; ".join(problems))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "entry.txt").write_text(text, encoding="utf-8")
+    if (OUT / "entry.txt").read_bytes() != ENTRY.read_bytes():
+        raise SystemExit("round-trip check failed: output bytes differ")
     print(f"OK: {len(text)} chars, character locked -> {OUT / 'entry.txt'}")
     return 0
 
